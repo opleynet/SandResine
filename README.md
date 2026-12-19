@@ -1,5 +1,7 @@
 # SandRésine
 
+> 📝 Les fonctionnalités et réglages restant à faire sont listés dans [A_FAIRE.md](A_FAIRE.md).
+
 Boutique en ligne de créations en résine faites main (React + Vite, Supabase, Cloudflare Workers).
 
 - Site en ligne : https://sandresine.opleynet.workers.dev
