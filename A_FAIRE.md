@@ -24,6 +24,12 @@ et ajoutez vos nouvelles idées en bas.
 - [ ] **Déploiement automatique** depuis GitHub vers Cloudflare (avec un jeton API Cloudflare),
   ce qui permettrait aussi d'embarquer les librairies dans le site au lieu de les charger depuis esm.sh.
 
+## Marketing
+
+- [ ] **Newsletter** : inscription des clientes et envoi d'e-mails (nouveautés, offres).
+- [ ] **Concours** : organiser des jeux-concours (tirage au sort, cadeaux).
+- [ ] **Promotions** : soldes, Black Friday, codes promo, prix barrés sur une période donnée.
+
 ## Nom de domaine
 
 - [ ] Acheter `sandresine.fr` (par exemple chez OVH) et le relier au site sur Cloudflare.
