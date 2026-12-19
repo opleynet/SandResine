@@ -17,7 +17,7 @@ function Header() {
   const { count } = useCart()
   const [open, setOpen] = useState(false)
   const loc = useLocation()
-  useEffect(() => setOpen(false), [loc.pathname])
+  useEffect(() => { setOpen(false) }, [loc.pathname])
   return (
     <header className="header">
       <div className="header-inner">
@@ -60,7 +60,7 @@ function RequireAuth({ children, admin }) {
 export default function App() {
   const { recovery } = useAuth()
   const loc = useLocation()
-  useEffect(() => window.scrollTo(0, 0), [loc.pathname])
+  useEffect(() => { window.scrollTo(0, 0) }, [loc.pathname])
   if (recovery && loc.pathname !== '/nouveau-mot-de-passe') return <Navigate to="/nouveau-mot-de-passe" replace />
   return (
     <>
