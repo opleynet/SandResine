@@ -52,10 +52,15 @@ export default function Product() {
       <p className="crumbs"><Link to="/boutique">Boutique</Link> › <Link to={`/boutique/${p.sr_categories?.id}`}>{p.sr_categories?.name}</Link> › {p.name}</p>
       <div className="product">
         <div className="gallery">
-          <div className="gallery-main" style={p.images?.[img] ? { backgroundImage: `url(${p.images[img]})` } : undefined}>{!p.images?.length && <span>✿</span>}</div>
-          {p.images?.length > 1 && (
+          {img === p.images.length && p.video_url ? (
+            <video className="gallery-main gallery-video" src={p.video_url} controls autoPlay muted playsInline />
+          ) : (
+            <div className="gallery-main" style={p.images?.[img] ? { backgroundImage: `url(${p.images[img]})` } : undefined}>{!p.images?.length && <span>✿</span>}</div>
+          )}
+          {(p.images?.length > 1 || p.video_url) && (
             <div className="thumbs">
               {p.images.map((u, i) => <button key={u} className={i === img ? 'thumb active' : 'thumb'} style={{ backgroundImage: `url(${u})` }} onClick={() => setImg(i)} aria-label={`Photo ${i + 1}`} />)}
+              {p.video_url && <button className={img === p.images.length ? 'thumb thumb-video active' : 'thumb thumb-video'} onClick={() => setImg(p.images.length)} aria-label="Vidéo">▶</button>}
             </div>
           )}
         </div>

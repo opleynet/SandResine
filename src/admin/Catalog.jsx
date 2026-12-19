@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react'
 import { supabase, euro } from '../lib/supabase'
 
+async function uploadVideo(file) {
+  if (file.size > 50 * 1024 * 1024) throw new Error('Vidéo trop lourde : 50 Mo maximum. Raccourcissez-la ou compressez-la.')
+  const ext = file.name.split('.').pop().toLowerCase()
+  const path = `videos/${crypto.randomUUID()}.${ext}`
+  const { error } = await supabase.storage.from('sandresine').upload(path, file, { cacheControl: '31536000', contentType: file.type })
+  if (error) throw error
+  return supabase.storage.from('sandresine').getPublicUrl(path).data.publicUrl
+}
+
 async function uploadImage(file) {
   const ext = file.name.split('.').pop().toLowerCase()
   const path = `produits/${crypto.randomUUID()}.${ext}`
@@ -138,13 +147,19 @@ function ProductForm({ productId, categoryId, categories, onSaved, onDeleted }) 
     try { const urls = []; for (const file of files) urls.push(await uploadImage(file)); setF((x) => ({ ...x, images: [...(x.images || []), ...urls] })) }
     catch (er) { alert(er.message) } finally { setBusy(false); e.target.value = '' }
   }
+  const uploadVid = async (e) => {
+    const file = e.target.files[0]; if (!file) return
+    setBusy(true); setMsg('Envoi de la vidéo…')
+    try { const url = await uploadVideo(file); setF((x) => ({ ...x, video_url: url })); setMsg('') }
+    catch (er) { setMsg(er.message) } finally { setBusy(false); e.target.value = '' }
+  }
   const moveImg = (i, d) => { const im = [...f.images]; const j = i + d; if (j < 0 || j >= im.length) return; [im[i], im[j]] = [im[j], im[i]]; setF({ ...f, images: im }) }
 
   const save = async (e) => {
     e.preventDefault(); setMsg('')
     if (!prices.length) return setMsg('Ajoutez au moins un tarif.')
     setBusy(true)
-    const row = { name: f.name, description: f.description, images: f.images, active: f.active, position: Number(f.position) || 0, category_id: f.category_id }
+    const row = { name: f.name, description: f.description, images: f.images, video_url: f.video_url || null, active: f.active, position: Number(f.position) || 0, category_id: f.category_id }
     const res = productId ? await supabase.from('sr_products').update(row).eq('id', productId).select().single() : await supabase.from('sr_products').insert(row).select().single()
     if (res.error) { setBusy(false); return setMsg(res.error.message) }
     const pid = res.data.id
@@ -203,6 +218,18 @@ function ProductForm({ productId, categoryId, categories, onSaved, onDeleted }) 
         </div>
         <input type="file" accept="image/*" multiple onChange={upload} disabled={busy} />
         <p className="small muted">La première photo est utilisée comme vignette.</p>
+      </fieldset>
+
+      <fieldset className="box">
+        <legend>Vidéo (facultative)</legend>
+        {f.video_url && (
+          <div className="video-admin">
+            <video src={f.video_url} controls playsInline preload="metadata" />
+            <button type="button" className="btn btn-sm btn-danger" onClick={() => setF({ ...f, video_url: null })}>Retirer la vidéo</button>
+          </div>
+        )}
+        <input type="file" accept="video/mp4,video/webm,video/quicktime" onChange={uploadVid} disabled={busy} />
+        <p className="small muted">MP4 de préférence, 50 Mo maximum. Une courte vidéo (10 à 30 secondes) se charge vite chez vos clients.</p>
       </fieldset>
 
       <fieldset className="box">
